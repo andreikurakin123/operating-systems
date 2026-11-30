@@ -188,7 +188,10 @@ void ReminderDaemon::clearPid() {
     // новый демон может получить другой PID-файл и запуститься параллельно.
     if (pidFd_ >= 0) {
         if (readPid(pidFd_) == ::getpid()) {
-            (void)::ftruncate(pidFd_, 0);
+            if (::ftruncate(pidFd_, 0) == -1) {
+                ::syslog(LOG_ERR, "Failed to truncate PID file: %s",
+                std::strerror(errno));
+            }
             (void)::fsync(pidFd_);
         }
         ::close(pidFd_);
